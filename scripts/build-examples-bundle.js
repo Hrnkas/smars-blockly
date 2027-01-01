@@ -34,14 +34,24 @@ async function main() {
   const raw = await fs.promises.readFile(LIST_INPUT, 'utf8');
   const data = JSON.parse(raw);
 
+  let smarsMissions = [];
+  const missionsInput = path.join(EXAMPLES_DIR, 'smars', 'missions.json');
+  try {
+    const missionsRaw = await fs.promises.readFile(missionsInput, 'utf8');
+    smarsMissions = JSON.parse(missionsRaw);
+  } catch (e) {
+    // Optional if smars/missions.json is absent
+  }
+
   const listLines = [
     '/**',
     ' * Auto-generated examples list for offline (file://) usage.',
-    ' * Source: examples/examples.json',
+    ' * Source: examples/examples.json & examples/smars/missions.json',
     ' */',
     "'use strict';",
     '',
     `window.BlocklyDuinoExamples = ${JSON.stringify(data)};`,
+    `window.SmarsMissions = ${JSON.stringify(smarsMissions)};`,
     ''
   ];
   await fs.promises.writeFile(LIST_OUTPUT, listLines.join('\n'), 'utf8');
@@ -53,7 +63,7 @@ async function main() {
   const xmlLines = [
     '/**',
     ' * Auto-generated examples XML bundle for offline (file://) usage.',
-    ' * Source: examples/**/*.xml',
+    ' * Source: examples (all nested .xml files)',
     ' */',
     "'use strict';",
     '',

@@ -49,6 +49,16 @@
     <script type="text/javascript" src="generators/arduino/smars.js"></script>
     <script type="text/javascript" src="core/BlocklyArduino/blockly@rduino_local_upload.js"></script>
 
+    <!-- SMARS Kid-Friendly UX Modules -->
+    <script type="text/javascript" src="core/SMARS/smars_fieldnumber_comma.js"></script>
+    <script type="text/javascript" src="core/SMARS/smars_robot_config.js"></script>
+    <script type="text/javascript" src="core/SMARS/smars_error_messages.js"></script>
+    <script type="text/javascript" src="core/SMARS/smars_simulator_engine.js"></script>
+    <script type="text/javascript" src="core/SMARS/smars_kids_mode.js"></script>
+    <script type="text/javascript" src="core/SMARS/smars_upload_ui.js"></script>
+    <script type="text/javascript" src="core/SMARS/smars_missions.js"></script>
+    <script type="text/javascript" src="core/SMARS/smars_simulator.js"></script>
+
     <!-- define all python & micro:bit-->
     <script type="text/javascript" src="blocks/microbit/microbit.js"></script>
     <script type="text/javascript" src="generators/python_resume.js"></script>
@@ -57,6 +67,7 @@
 
     <link rel="stylesheet" type="text/css" href="css/bootstrap.min.BlocklyArduino.css" />
     <link rel="stylesheet" type="text/css" href="css/blockly@rduino.css" />
+    <link rel="stylesheet" type="text/css" href="css/smars_kids.css" />
     <link rel="stylesheet" type="text/css" href="css/bootstrap-toggle.min.css" />
     <link rel="stylesheet" type="text/css" href="css/font-awesome.min.css" />
     <link rel="stylesheet" type="text/css" href="css/jquery-ui.css" />
@@ -70,8 +81,12 @@
 </head>
 
 <body onload="BlocklyDuino.init()">
+    <script type="text/javascript">
+        try { if (localStorage.getItem('smars_teacher_mode') !== '1') document.body.classList.add('kids-mode'); } catch (e) {}
+    </script>
     <div class="loading"></div>
     <div id="header">
+        <div id="kids_header"></div>
         <div id="logo_Titre">
             <a href="./index.html">
                 <img id="clearLink" src="media/BlocklyArduino/logo.png" border="0" height="36" onclick="" />
@@ -622,6 +637,9 @@
                     <div id="div_toolboxes">
                         <select id="toolboxes">
                                 <option value="toolbox_none" selected="selected">...</option>
+                                <option value="toolbox_smars_1">SMARS Level 1 (Starter)</option>
+                                <option value="toolbox_smars_2">SMARS Level 2 (Entdecker)</option>
+                                <option value="toolbox_smars_3">SMARS Level 3 (Profi)</option>
                                 <option value="toolbox_algo"></option>
                                 <option value="toolbox_arduino_1"></option>
                                 <option value="toolbox_arduino_2"></option>

@@ -1,0 +1,39 @@
+<xml xmlns="http://www.w3.org/1999/xhtml">
+  <block type="base_setup_loop" x="80" y="60">
+    <statement name="LOOP">
+      <block type="smars_left">
+        <value name="SECONDS">
+          <shadow type="math_number"><field name="NUM">0.5</field></shadow>
+        </value>
+        <next>
+          <block type="smars_right">
+            <value name="SECONDS">
+              <shadow type="math_number"><field name="NUM">0.5</field></shadow>
+            </value>
+            <next>
+              <block type="smars_forward">
+                <value name="SECONDS">
+                  <shadow type="math_number"><field name="NUM">0.5</field></shadow>
+                </value>
+                <next>
+                  <block type="smars_backward">
+                    <value name="SECONDS">
+                      <shadow type="math_number"><field name="NUM">0.5</field></shadow>
+                    </value>
+                    <next>
+                      <block type="smars_wait">
+                        <value name="SECONDS">
+                          <shadow type="math_number"><field name="NUM">0.5</field></shadow>
+                        </value>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>

@@ -14,12 +14,37 @@
 
   var isBusy = false;
   var isFetchingPorts = false;
+  var currentPortFetchPromise = null;
   var lastPortFetchAt = 0;
   var lastPortsSignature = '';
   var toastHideTimer = null;
   var currentToastStatus = null;
   var isToastDetailsExpanded = false;
   var lastOutputState = null;
+  var stateListeners = [];
+  var currentState = { status: 'disconnected', ports: [], usbPorts: [], selectedPort: 'no_com' };
+
+  function emitState(status, ports, selectedPort) {
+    var list = Array.isArray(ports) ? ports : [];
+    var usbList = list.filter(function(p) { return Boolean(p && p.isUsb); });
+    currentState = {
+      status: status,
+      ports: list,
+      usbPorts: usbList,
+      selectedPort: (usbList.length === 0 && status === 'disconnected') ? 'no_com' : (selectedPort || 'no_com')
+    };
+    for (var i = 0; i < stateListeners.length; i++) {
+      try { stateListeners[i](currentState); } catch (e) {}
+    }
+  }
+
+  function classifyStatus(ports) {
+    if (!ports || ports.length === 0) return 'disconnected';
+    var usbPorts = ports.filter(function(p) { return Boolean(p && p.isUsb); });
+    if (usbPorts.length === 0) return 'disconnected';
+    if (usbPorts.length === 1) return 'connected';
+    return 'multiple';
+  }
 
   function isCodeTabActive() {
     var arduinoPane = document.getElementById('content_arduino');
@@ -314,7 +339,9 @@
     select.appendChild(placeholder);
 
     var foundPrevious = false;
+    var foundPreviousUsb = false;
     var preferredPort = null;
+    var usbPorts = [];
 
     for (var i = 0; i < ports.length; i++) {
       var p = ports[i];
@@ -326,42 +353,56 @@
       }
       select.appendChild(opt);
 
+      if (p.isUsb) {
+        usbPorts.push(p);
+        if (!preferredPort) {
+          preferredPort = p.address;
+        }
+        if (p.address === previousValue) {
+          foundPreviousUsb = true;
+        }
+      }
       if (p.address === previousValue) {
         foundPrevious = true;
       }
-      if (!preferredPort && p.isUsb) {
-        preferredPort = p.address;
-      }
     }
 
-    if (foundPrevious && previousValue !== 'no_com') {
+    var isKids = Boolean(document.body && document.body.classList.contains('kids-mode'));
+    if (usbPorts.length === 1) {
+      var singleUsb = usbPorts[0].address;
+      select.value = singleUsb;
+      localStorage.setItem('smars_selected_port', singleUsb);
+    } else if (foundPreviousUsb && previousValue !== 'no_com') {
       select.value = previousValue;
     } else if (preferredPort) {
       select.value = preferredPort;
       localStorage.setItem('smars_selected_port', preferredPort);
-    } else if (ports.length === 1) {
-      select.value = ports[0].address;
-      localStorage.setItem('smars_selected_port', ports[0].address);
+    } else if (!isKids && foundPrevious && previousValue !== 'no_com') {
+      select.value = previousValue;
     } else {
       select.value = 'no_com';
     }
   }
 
   function refreshPorts(showOfflineHint, force) {
-    if (isBusy || isFetchingPorts) return;
+    if (isFetchingPorts && currentPortFetchPromise) return currentPortFetchPromise;
+    if (isBusy) return Promise.resolve(currentState);
     var now = Date.now();
-    if (!force && (now - lastPortFetchAt) < 2000) return;
+    if (!force && (now - lastPortFetchAt) < 2000) return Promise.resolve(currentState);
 
     isFetchingPorts = true;
     lastPortFetchAt = now;
 
-    fetch(API_BASE + '/api/ports', { method: 'GET' })
+    currentPortFetchPromise = fetch(API_BASE + '/api/ports', { method: 'GET' })
       .then(parseJsonResponse)
       .then(function(data) {
         isFetchingPorts = false;
+        currentPortFetchPromise = null;
         enableControls();
         if (data && Array.isArray(data.ports)) {
           updatePortDropdown(data.ports);
+          var sel = document.getElementById('serialport_ide');
+          emitState(classifyStatus(data.ports), data.ports, sel ? sel.value : 'no_com');
         }
         if (showOfflineHint && data && data.cliError) {
           setDebugOutput(
@@ -370,10 +411,13 @@
             'error'
           );
         }
+        return currentState;
       })
       .catch(function() {
         isFetchingPorts = false;
+        currentPortFetchPromise = null;
         enableControls();
+        emitState('offline', [], 'no_com');
         if (showOfflineHint) {
           setDebugOutput(
             'Lokaler Arduino-Server ist noch nicht gestartet.',
@@ -381,7 +425,10 @@
             'error'
           );
         }
+        return currentState;
       });
+
+    return currentPortFetchPromise;
   }
 
   function runVerify() {
@@ -545,6 +592,50 @@
       }
     }, 4000);
   }
+
+  function compileCode(code, fqbn, verbose) {
+    return fetch(API_BASE + '/api/compile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code, fqbn: fqbn || resolveTargetFqbn(), verbose: Boolean(verbose) })
+    }).then(parseJsonResponse);
+  }
+
+  function uploadCode(code, port, fqbn, verbose) {
+    return fetch(API_BASE + '/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code, port: port, fqbn: fqbn || resolveTargetFqbn(), verbose: Boolean(verbose) })
+    }).then(parseJsonResponse);
+  }
+
+  window.SmarsUpload = {
+    onStateChange: function(cb) {
+      if (typeof cb === 'function') stateListeners.push(cb);
+    },
+    getState: function() { return currentState; },
+    classifyStatus: classifyStatus,
+    compileCode: compileCode,
+    uploadCode: uploadCode,
+    refreshPorts: function(showHint) { return refreshPorts(showHint, true); },
+    getCurrentArduinoCode: function() {
+      var res = getCurrentArduinoCode();
+      return (res && typeof res === 'object') ? res : { ok: Boolean(res), code: res || '', error: '' };
+    },
+    getSelectedFqbn: resolveTargetFqbn,
+    getSelectedPort: function() {
+      var sel = document.getElementById('serialport_ide');
+      return sel ? sel.value : 'no_com';
+    },
+    setSelectedPort: function(port) {
+      var sel = document.getElementById('serialport_ide');
+      if (sel && port) {
+        sel.value = port;
+        try { localStorage.setItem('smars_selected_port', port); } catch (e) {}
+        emitState(currentState.status, currentState.ports, port);
+      }
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initLocalUpload);

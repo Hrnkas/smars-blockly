@@ -1,0 +1,78 @@
+[
+  {
+    "id": "erste_fahrt",
+    "title": "Erste Fahrt",
+    "emoji": "🏁",
+    "level": 1,
+    "stars": 1,
+    "goal": "Lass deinen SMARS 2 Sekunden vorwärts fahren und dann anhalten!",
+    "start_xml": "./smars/erste_fahrt_start.xml",
+    "solution_xml": "./smars/erste_fahrt_loesung.xml",
+    "image": "./examples/smars/img/erste_fahrt.svg",
+    "obstacles": []
+  },
+  {
+    "id": "hin_und_zurueck",
+    "title": "Hin und zurück",
+    "emoji": "🔄",
+    "level": 1,
+    "stars": 1,
+    "goal": "Fahre vorwärts, warte kurz und fahre wieder rückwärts zum Start!",
+    "start_xml": "./smars/hin_und_zurueck_start.xml",
+    "solution_xml": "./smars/hin_und_zurueck_loesung.xml",
+    "image": "./examples/smars/img/hin_und_zurueck.svg",
+    "obstacles": []
+  },
+  {
+    "id": "roboter_tanz",
+    "title": "Roboter-Tanz",
+    "emoji": "💃",
+    "level": 1,
+    "stars": 1,
+    "goal": "Lass SMARS nach links und rechts tanzen und eine kleine Pause machen!",
+    "start_xml": "./smars/roboter_tanz_start.xml",
+    "solution_xml": "./smars/roboter_tanz_loesung.xml",
+    "image": "./examples/smars/img/roboter_tanz.svg",
+    "obstacles": []
+  },
+  {
+    "id": "das_quadrat",
+    "title": "Das Quadrat",
+    "emoji": "🟦",
+    "level": 2,
+    "stars": 2,
+    "goal": "Fahre im Quadrat! Nutze „wiederhole 4 mal“ mit Vorwärts und Drehen.",
+    "start_xml": "./smars/das_quadrat_start.xml",
+    "solution_xml": "./smars/das_quadrat_loesung.xml",
+    "image": "./examples/smars/img/das_quadrat.svg",
+    "obstacles": []
+  },
+  {
+    "id": "stopp_vor_wand",
+    "title": "Stopp vor der Wand",
+    "emoji": "🚧",
+    "level": 2,
+    "stars": 2,
+    "goal": "Nutze den Ultraschall-Sensor, damit SMARS vor der Wand anhält!",
+    "start_xml": "./smars/stopp_vor_wand_start.xml",
+    "solution_xml": "./smars/stopp_vor_wand_loesung.xml",
+    "image": "./examples/smars/img/stopp_vor_wand.svg",
+    "obstacles": [
+      { "x1": -0.9, "y1": -1.6, "x2": 0.9, "y2": -1.6 }
+    ]
+  },
+  {
+    "id": "hindernis_ausweicher",
+    "title": "Hindernis-Ausweicher",
+    "emoji": "🤖",
+    "level": 3,
+    "stars": 3,
+    "goal": "Wenn ein Hindernis nah ist, drehe dich weg — sonst fahre weiter!",
+    "start_xml": "./smars/hindernis_ausweicher_start.xml",
+    "solution_xml": "./smars/hindernis_ausweicher_loesung.xml",
+    "image": "./examples/smars/img/hindernis_ausweicher.svg",
+    "obstacles": [
+      { "x1": -0.9, "y1": -1.5, "x2": 0.9, "y2": -1.5 }
+    ]
+  }
+]

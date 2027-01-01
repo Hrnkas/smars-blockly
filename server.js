@@ -181,11 +181,21 @@ const MIME_TYPES = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
   '.eot': 'application/vnd.ms-fontobject',
   '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
   '.ogg': 'audio/ogg'
 };
+
+function classifyUploadError(output) {
+  const s = String(output || '');
+  if (/AFMotor_R4\.h:\s*No such file|No such file or directory/i.test(s)) return 'MISSING_LIB';
+  if (/Access is denied|Permission denied|busy|can't open device|Zugriff verweigert/i.test(s)) return 'PORT_BUSY';
+  if (/not in sync|not responding|timeout|stk500|programmer is not responding/i.test(s)) return 'SYNC_TIMEOUT';
+  if (/was not declared|expected|error:|invalid conversion/i.test(s)) return 'COMPILE_ERROR';
+  return undefined;
+}
 
 const server = http.createServer(async (req, res) => {
   // Handle CORS preflight
@@ -240,7 +250,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       if (!port || port === 'no_com') {
-        sendJson(res, 400, { ok: false, output: 'Bitte zuerst einen COM-Port auswählen!' });
+        sendJson(res, 400, { ok: false, errorCode: 'NO_PORT', output: 'Bitte zuerst einen COM-Port auswählen!' });
         return;
       }
       const fqbn = resolveFqbn(body.fqbn);
@@ -251,7 +261,8 @@ const server = http.createServer(async (req, res) => {
         args.push(sketchDir);
 
         const result = await runArduinoCli(args, 120000);
-        sendJson(res, 200, { ...result, port, fqbn });
+        const errorCode = result.ok ? undefined : classifyUploadError(result.output);
+        sendJson(res, 200, { ...result, port, fqbn, errorCode });
       } finally {
         cleanupTempSketch(parentDir);
       }
