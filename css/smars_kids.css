@@ -1,0 +1,855 @@
+/* =====================================================================
+   SMARS Kid-Friendly UX/UI Theme (Ages 7+)
+   Applies primarily when body has class "kids-mode".
+   Teacher Mode removes body.kids-mode to restore original Blockly@rduino.
+   ===================================================================== */
+
+:root {
+  --smars-sky: #2196F3;
+  --smars-sky-dark: #1565C0;
+  --smars-sky-soft: #E3F2FD;
+  --smars-cta: #FF7043;
+  --smars-cta-dark: #E64A19;
+  --smars-green: #4CAF50;
+  --smars-green-soft: #E8F5E9;
+  --smars-amber: #FFB300;
+  --smars-red: #E53935;
+  --smars-bg: #F6FAFF;
+  --smars-surface: #FFFFFF;
+  --smars-text: #1E293B;
+  --smars-font: 'Segoe UI', 'Trebuchet MS', Verdana, Arial, sans-serif;
+  --smars-header-h: 64px;
+}
+
+/* Optional dyslexia-friendly font (reuses bundled OpenDyslexic) */
+body.smars-dyslexic,
+body.smars-dyslexic .kids-btn,
+body.smars-dyslexic .blocklyText,
+body.smars-dyslexic .blocklyTreeLabel,
+body.smars-dyslexic .modal-content {
+  font-family: 'OpenDyslexic', var(--smars-font) !important;
+}
+
+/* Hide Kids header & floating return button by default (Teacher Mode) */
+#kids_header,
+#kids_mission_banner,
+#kids_sim_panel {
+  display: none;
+}
+
+#btn_back_to_kids {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: fixed;
+  bottom: 14px;
+  left: 215px;
+  z-index: 1200;
+  background: linear-gradient(135deg, #42A5F5, #1E88E5);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: var(--smars-font);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(21, 101, 192, 0.35);
+  cursor: pointer;
+}
+#btn_back_to_kids:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(21, 101, 192, 0.45);
+}
+body.kids-mode #btn_back_to_kids {
+  display: none !important;
+}
+
+/* ---- Kids Mode layout overrides ---- */
+body.kids-mode {
+  font-family: var(--smars-font);
+  background: var(--smars-bg);
+  overflow: hidden;
+}
+
+body.kids-mode #header {
+  height: var(--smars-header-h) !important;
+  background: linear-gradient(135deg, #1E88E5 0%, #42A5F5 100%) !important;
+  border-bottom: 3px solid #1565C0;
+  box-shadow: 0 3px 12px rgba(21, 101, 192, 0.25);
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  z-index: 100;
+}
+
+body.kids-mode #logo_Titre,
+body.kids-mode #header_titres,
+body.kids-mode #local_upload_controls,
+body.kids-mode #tools_blocks,
+body.kids-mode #menuPanel,
+body.kids-mode #btn_delete,
+body.kids-mode #div_paypal,
+body.kids-mode #local_upload_toast {
+  display: none !important;
+}
+
+body.kids-mode #kids_header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+body.kids-mode #kids_header::-webkit-scrollbar {
+  display: none;
+}
+
+body.kids-mode #divBody {
+  top: var(--smars-header-h) !important;
+  background: var(--smars-bg);
+}
+
+body.kids-mode #divTabpanel {
+  margin-left: 0 !important;
+  width: 100% !important;
+  height: calc(100vh - var(--smars-header-h)) !important;
+  transition: width 0.22s ease;
+}
+
+body.kids-mode.sim-open #divTabpanel {
+  width: 60% !important;
+}
+
+body.kids-mode #content_area,
+body.kids-mode #content_blocks {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---- Kids Header groups & buttons ---- */
+.kids-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.kids-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+#kids_mascot_img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+#kids_mascot_img:hover {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.kids-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  font-family: var(--smars-font);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.kids-btn:hover {
+  background: rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+.kids-btn:active {
+  transform: translateY(1px);
+}
+.kids-btn:focus {
+  outline: 3px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 1px;
+}
+
+.kids-btn-icon {
+  min-width: 42px;
+  padding: 0 10px;
+  font-size: 16px;
+}
+
+.kids-btn-light {
+  background: #FFFFFF;
+  color: var(--smars-sky-dark);
+  border-color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.kids-btn-light:hover {
+  background: #F1F8FF;
+}
+
+.kids-btn-sim {
+  background: #26A69A;
+  border-color: rgba(255, 255, 255, 0.65);
+  color: #FFFFFF;
+}
+.kids-btn-sim:hover,
+body.sim-open .kids-btn-sim {
+  background: #00897B;
+}
+
+.kids-btn-code.active {
+  background: #37474F;
+  border-color: #FFFFFF;
+}
+
+/* Level Selector Pills */
+.kids-levels {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(13, 71, 161, 0.35);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.kids-level-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--smars-font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.kids-level-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.kids-level-btn.active {
+  background: #FFD54F;
+  color: #3E2723;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+/* Connection status badge */
+.kids-conn-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#kids_conn_badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.92);
+  color: #37474F;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+#kids_conn_badge[data-state="connected"] {
+  background: #E8F5E9;
+  color: #1B5E20;
+  border-color: #66BB6A;
+}
+#kids_conn_badge[data-state="disconnected"] {
+  background: #FFF3E0;
+  color: #E65100;
+  border-color: #FFB74D;
+}
+#kids_conn_badge[data-state="multiple"] {
+  background: #FFFDE7;
+  color: #F57F17;
+  border-color: #FDD835;
+}
+#kids_conn_badge[data-state="offline"] {
+  background: #FFEBEE;
+  color: #B71C1C;
+  border-color: #EF5350;
+}
+
+#kids_port_select {
+  display: none;
+  height: 36px;
+  border-radius: 999px;
+  border: 2px solid #FDD835;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #37474F;
+  background: #FFFFFF;
+}
+#kids_port_select.visible {
+  display: inline-block;
+}
+
+/* Primary Upload CTA */
+#kids_btn_send {
+  background: linear-gradient(135deg, #FF7043 0%, #F4511E 100%);
+  border: 2px solid #FFFFFF;
+  color: #FFFFFF;
+  min-height: 46px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(230, 74, 25, 0.45);
+}
+#kids_btn_send:hover {
+  background: linear-gradient(135deg, #FF8A65 0%, #E64A19 100%);
+  transform: translateY(-1px) scale(1.02);
+}
+#kids_btn_send.ready-pulse {
+  animation: smarsPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes smarsPulse {
+  0%, 100% { box-shadow: 0 4px 12px rgba(230, 74, 25, 0.45); }
+  50% { box-shadow: 0 4px 20px rgba(255, 214, 0, 0.85), 0 0 0 4px rgba(255, 214, 0, 0.3); }
+}
+
+/* Teacher hold-to-unlock gear button */
+#kids_btn_teacher {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 17px;
+  cursor: pointer;
+  overflow: hidden;
+}
+#kids_btn_teacher svg.hold-ring {
+  position: absolute;
+  inset: -1px;
+  width: 38px;
+  height: 38px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+#kids_btn_teacher circle.hold-progress {
+  fill: none;
+  stroke: #FFD54F;
+  stroke-width: 3.5;
+  stroke-dasharray: 106.8;
+  stroke-dashoffset: 106.8;
+  transition: stroke-dashoffset 0.05s linear;
+}
+#kids_btn_teacher.holding circle.hold-progress {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 3s linear;
+}
+
+/* ---- Blockly Toolbox & Workspace polish in Kids Mode ---- */
+body.kids-mode .blocklyToolboxDiv {
+  background-color: #FFFFFF !important;
+  border-right: 2px solid #DCE6F2;
+  padding-top: 8px;
+  box-shadow: 2px 0 10px rgba(30, 64, 120, 0.06);
+}
+
+body.kids-mode .blocklyTreeRow {
+  height: 44px !important;
+  line-height: 44px !important;
+  margin: 4px 8px 4px 0 !important;
+  padding-left: 10px !important;
+  padding-right: 16px !important;
+  border-radius: 0 14px 14px 0;
+  cursor: pointer;
+  border-left-width: 8px !important;
+  transition: background-color 0.12s ease;
+}
+
+body.kids-mode .blocklyTreeLabel {
+  font-family: var(--smars-font) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #1E293B;
+}
+
+body.kids-mode .blocklyTreeSelected .blocklyTreeLabel {
+  color: #FFFFFF !important;
+}
+
+body.kids-mode .blocklyText {
+  font-family: var(--smars-font) !important;
+  font-weight: 600;
+}
+
+body.kids-mode .blocklyFlyoutBackground {
+  fill: #EEF4FC !important;
+  fill-opacity: 0.96 !important;
+}
+
+body.kids-mode .blocklyMainBackground {
+  fill: #F8FBFF !important;
+}
+
+/* ---- Mission goal banner ---- */
+body.kids-mode #kids_mission_banner.visible {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: fixed;
+  top: calc(var(--smars-header-h) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: 560px;
+  background: #FFFDE7;
+  border: 2.5px solid #FFB300;
+  border-radius: 16px;
+  padding: 8px 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  font-family: var(--smars-font);
+  font-size: 14px;
+  color: #3E2723;
+}
+#kids_mission_banner .mission-tag {
+  display: inline-block;
+  background: #2196F3;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+#kids_mission_banner .mission-done-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  border: 2px solid #90A4AE;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: var(--smars-font);
+  font-size: 13px;
+  font-weight: 700;
+  color: #37474F;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+#kids_mission_banner .mission-done-btn:hover {
+  background: #E8F5E9;
+  border-color: #4CAF50;
+  color: #2E7D32;
+}
+#kids_mission_banner .mission-done-btn.already-done {
+  background: #E8F5E9;
+  border-color: #81C784;
+  color: #2E7D32;
+}
+#kids_mission_banner .mission-done-btn.is-done {
+  background: #4CAF50;
+  border-color: #388E3C;
+  color: #FFFFFF;
+}
+#kids_mission_banner .mission-banner-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #795548;
+  font-weight: bold;
+}
+
+/* ---- Kid-friendly Modals (Robot Config, Missions, Upload Overlay) ---- */
+.smars-modal .modal-content {
+  border-radius: 22px;
+  border: 3px solid #90CAF9;
+  font-family: var(--smars-font);
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(13, 71, 161, 0.25);
+}
+.smars-modal .modal-header {
+  background: linear-gradient(135deg, #2196F3, #42A5F5);
+  color: #FFFFFF;
+  border-bottom: none;
+  padding: 16px 22px;
+}
+.smars-modal .modal-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+.smars-modal .modal-header .close {
+  color: #FFFFFF;
+  opacity: 0.9;
+  font-size: 28px;
+  text-shadow: none;
+}
+.smars-modal .modal-body {
+  padding: 20px 22px;
+  background: #FAFCFF;
+}
+.smars-modal .modal-footer {
+  background: #F1F6FC;
+  border-top: 1px solid #DCE6F2;
+  padding: 12px 22px;
+}
+
+/* Robot Config diagram & slider */
+.smars-cfg-diagram {
+  text-align: center;
+  background: #FFFFFF;
+  border: 2px solid #E3F2FD;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.smars-cfg-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  font-weight: 700;
+  font-size: 13px;
+  color: #334155;
+}
+.smars-cfg-slider-row input[type="range"] {
+  flex: 1;
+  height: 10px;
+  accent-color: #2196F3;
+}
+.smars-cfg-card {
+  background: #FFFFFF;
+  border: 2px solid #E3F2FD;
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+.smars-cfg-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1E293B;
+  cursor: pointer;
+  margin: 0;
+}
+.smars-cfg-toggle input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: #2196F3;
+}
+.smars-adult-details {
+  margin-top: 10px;
+  background: #F8FAFC;
+  border: 1.5px dashed #B0BEC5;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.smars-adult-details summary {
+  font-weight: 700;
+  color: #455A64;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* ---- Mission Cards Grid ---- */
+.smars-missions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.smars-mission-card {
+  background: #FFFFFF;
+  border: 2.5px solid #DCE6F2;
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  position: relative;
+}
+.smars-mission-card:hover {
+  transform: translateY(-3px);
+  border-color: #42A5F5;
+  box-shadow: 0 8px 20px rgba(33, 150, 243, 0.18);
+}
+.smars-mission-card.completed {
+  border-color: #66BB6A;
+  background: #F9FFF9;
+}
+.smars-mission-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #4CAF50;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.smars-mission-img {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  background: #F4F9FF;
+  border-radius: 12px;
+  padding: 6px;
+}
+.smars-mission-stars {
+  font-size: 14px;
+  color: #FFA000;
+}
+.smars-mission-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1E293B;
+}
+.smars-mission-goal {
+  font-size: 13px;
+  color: #475569;
+  flex: 1;
+}
+.smars-mission-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---- Animated Upload Overlay ---- */
+#smars_upload_overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  font-family: var(--smars-font);
+}
+#smars_upload_overlay.open {
+  display: flex;
+}
+.smars-upload-card {
+  position: relative;
+  background: #FFFFFF;
+  border-radius: 28px;
+  border: 4px solid #42A5F5;
+  padding: 30px 34px;
+  width: min(460px, 92vw);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.smars-upload-card[data-status="success"] {
+  border-color: #4CAF50;
+}
+.smars-upload-card[data-status="error"] {
+  border-color: #EF5350;
+}
+#smars_upload_mascot {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 10px;
+}
+#smars_upload_mascot.bounce {
+  animation: smarsBounce 0.9s ease-in-out infinite;
+}
+@keyframes smarsBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.smars-upload-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1E293B;
+  margin-bottom: 8px;
+}
+.smars-upload-text {
+  font-size: 16px;
+  color: #475569;
+  margin-bottom: 16px;
+}
+.smars-upload-steps {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 14px 0 18px;
+}
+.smars-step-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #94A3B8;
+  background: #F1F5F9;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.smars-step-dot.active {
+  background: #FFF3E0;
+  color: #E65100;
+}
+.smars-step-dot.done {
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+.smars-upload-raw {
+  text-align: left;
+  max-height: 140px;
+  overflow: auto;
+  background: #1E293B;
+  color: #E2E8F0;
+  padding: 10px;
+  border-radius: 10px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  margin-top: 8px;
+}
+.smars-upload-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.smars-confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  top: -12px;
+  animation: smarsConfettiFall 1.8s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes smarsConfettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(380px) rotate(540deg); opacity: 0; }
+}
+
+/* ---- 2D Probelauf Simulator Side Panel ---- */
+body.kids-mode.sim-open #kids_sim_panel {
+  display: flex !important;
+}
+#kids_sim_panel {
+  position: fixed;
+  top: var(--smars-header-h);
+  right: 0;
+  width: 40%;
+  height: calc(100vh - var(--smars-header-h));
+  background: #FFFFFF;
+  border-left: 3px solid #90CAF9;
+  box-shadow: -6px 0 24px rgba(13, 71, 161, 0.14);
+  z-index: 80;
+  flex-direction: column;
+  font-family: var(--smars-font);
+}
+.sim-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #E3F2FD;
+  border-bottom: 2px solid #BBDEFB;
+}
+.sim-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1565C0;
+}
+.sim-canvas-wrap {
+  flex: 1;
+  position: relative;
+  background: #F8FBFF;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#smars_sim_canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sim-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #F1F6FC;
+  border-top: 2px solid #DCE6F2;
+}
+.sim-note {
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5D4037;
+  background: #FFFDE7;
+  border-top: 1px solid #FFE082;
+  min-height: 28px;
+}
+.sim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 2px solid #BBDEFB;
+  background: #FFFFFF;
+  color: #1565C0;
+  font-family: var(--smars-font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sim-btn:hover {
+  background: #E3F2FD;
+}
+.sim-btn-primary {
+  background: #4CAF50;
+  border-color: #388E3C;
+  color: #FFFFFF;
+}
+.sim-btn-primary:hover {
+  background: #43A047;
+}
+.sim-btn-warn {
+  background: #FFF3E0;
+  border-color: #FFB74D;
+  color: #E65100;
+}

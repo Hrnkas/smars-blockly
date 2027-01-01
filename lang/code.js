@@ -57,8 +57,8 @@ Code.LANGUAGE_RTL = ['ar', 'fa', 'he'];
 Code.getLang = function() {
   var lang = BlocklyDuino.getStringParamFromUrl('lang', '');
   if (Code.LANGUAGE_NAME[lang] === undefined) {
-    // Default to English.
-    lang = 'en';
+    // SMARS: German-first for primary school students.
+    lang = 'de';
   }
   return lang;
 };
@@ -412,3 +412,5 @@ document.write('<script src="lang/BlocklyArduino_blocks/' + Code.LANG + '.js"></
 document.write('<script src="lang/supervision/' + Code.LANG + '.js"></script>\n');
 //Load the Micro:bit's language strings.
 document.write('<script src="lang/microbit_blocks/' + Code.LANG + '.js"></script>\n');
+// SMARS: Kid-friendly German label overrides (must load after de.js files).
+document.write('<script src="lang/smars_de_overrides.js"></script>\n');

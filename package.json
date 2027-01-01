@@ -6,7 +6,11 @@
   "scripts": {
     "build:toolbox": "node scripts/build-toolbox-bundle.js",
     "build:examples": "node scripts/build-examples-bundle.js",
-    "build:offline": "npm run build:toolbox && npm run build:examples"
+    "build:offline": "npm run build:toolbox && npm run build:examples",
+    "test": "node --test scripts/tests/*.test.js",
+    "test:unit": "node --test scripts/tests/smars_kids.test.js",
+    "test:assets": "node --test scripts/tests/bundles_and_assets.test.js",
+    "test:e2e": "node --test scripts/tests/e2e_browser.test.js"
   },
   "files": [
     "."

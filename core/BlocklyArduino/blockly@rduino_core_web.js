@@ -15,7 +15,7 @@ var BlocklyDuino = {};
 Blockly.pathToBlockly = './';
 Blockly.pathToMedia = './media/';
 
-BlocklyDuino.selectedToolbox = "toolbox_none";
+BlocklyDuino.selectedToolbox = "toolbox_smars_1";
 BlocklyDuino.selectedBoard = 'none';
 BlocklyDuino.selectedTab = 'blocks';
 BlocklyDuino.inlineBool = true;
@@ -683,7 +683,7 @@ BlocklyDuino.openConfigToolbox = function() {
     var loadIds = sessionStorage.getItem('toolboxids');
 
     // set the default toolbox if none
-    if (loadIds === undefined || loadIds === "") {
+    if (loadIds === undefined || loadIds === null || loadIds === "") {
         if ($('#defaultCategories').length) {
             loadIds = $('#defaultCategories').html();
         } else {
@@ -913,16 +913,20 @@ BlocklyDuino.loadToolboxDefinition = function(toolboxFile) {
 
     $("#toolboxes").val(toolboxFile);
     // update buttons levels
-    $('#toolbox_algo').removeClass("active");
-    $('#toolbox_arduino_1').removeClass("active");
-    $('#toolbox_arduino_2').removeClass("active");
-    $('#toolbox_arduino_3').removeClass("active");
-    $('#toolbox_arduino_4').removeClass("active");
-    $('#toolbox_arduino_all').removeClass("active");
+    $('#toolbox_algo, #toolbox_arduino_1, #toolbox_arduino_2, #toolbox_arduino_3, #toolbox_arduino_4, #toolbox_arduino_all, .kids-level-btn').removeClass("active");
     $('#' + toolboxFile).addClass("active");
+    $('[data-toolbox="' + toolboxFile + '"]').addClass("active");
+
+    // SMARS: clear stale toolboxids when switching to a SMARS level toolbox unless explicitly passed in URL
+    if (/^toolbox_smars_/.test(toolboxFile) && !BlocklyDuino.getStringParamFromUrl('toolboxids', '')) {
+        try {
+            sessionStorage.removeItem('toolboxids');
+            sessionStorage.setItem('toolbox', toolboxFile);
+        } catch (e) {}
+    }
 
     BlocklyDuino.toggleFunctionsChoice();
-    if (sessionStorage.getItem('catblocsort') == "F") {
+    if (!/^toolbox_smars_/.test(toolboxFile) && sessionStorage.getItem('catblocsort') == "F") {
         toolboxFile += '_functions';
     }
 
@@ -1115,18 +1119,29 @@ BlocklyDuino.init = function() {
     BlocklyDuino.setArduinoBoard();
 
     // build Blockly ...
+    var smarsIsKids = true;
+    try {
+        smarsIsKids = (localStorage.getItem('smars_teacher_mode') !== '1');
+    } catch (e) {}
     BlocklyDuino.workspace = Blockly.inject('content_blocks', {
         grid: {
             spacing: 25,
             length: 3,
-            colour: '#ccc',
+            colour: smarsIsKids ? '#dce6f2' : '#ccc',
             snap: true
         },
-        sounds: false,
+        sounds: smarsIsKids,
         media: 'media/',
         rtl: Code.isRtl(),
         toolbox: BlocklyDuino.buildToolbox(),
-        zoom: {
+        zoom: smarsIsKids ? {
+            controls: true,
+            wheel: true,
+            startScale: 1.2,
+            maxScale: 2.5,
+            minScale: 0.6,
+            scaleSpeed: 1.15
+        } : {
             controls: true,
             wheel: true
         }

@@ -12,22 +12,52 @@ goog.require('Blockly.Arduino');
  * ultrasonic pin setups, and movement/sensor helper functions are emitted
  * even if setup blocks are omitted from the workspace.
  */
+function getSmarsConfigDefaults() {
+  var defaults = {
+    motorL: 4,
+    motorR: 2,
+    trimL: 0,
+    trimR: 0,
+    inverted: false,
+    trig: 'A0',
+    echo: 'A1'
+  };
+  try {
+    if (typeof window !== 'undefined' && window.SmarsRobotConfig && typeof window.SmarsRobotConfig.load === 'function') {
+      var cfg = window.SmarsRobotConfig.load();
+      if (cfg) {
+        defaults.motorL = parseInt(cfg.motorL, 10) || 4;
+        defaults.motorR = parseInt(cfg.motorR, 10) || 2;
+        defaults.trimL = parseInt(cfg.trimL, 10) || 0;
+        defaults.trimR = parseInt(cfg.trimR, 10) || 0;
+        defaults.inverted = Boolean(cfg.inverted);
+        defaults.trig = cfg.trig || 'A0';
+        defaults.echo = cfg.echo || 'A1';
+      }
+    }
+  } catch (e) {
+    // Use hardcoded defaults
+  }
+  return defaults;
+}
+
 function ensureSmarsCore() {
+  var cfg = getSmarsConfigDefaults();
   Blockly.Arduino.includes_['include_afmotor'] = '#include "AFMotor_R4.h"';
 
   if (Blockly.Arduino.definitions_['smars_motors'] === undefined) {
     Blockly.Arduino.definitions_['smars_motors'] =
-      'AF_DCMotor motorLeft(1);\n' +
-      'AF_DCMotor motorRight(2);\n' +
-      'int smarsTrimLeft = 0;\n' +
-      'int smarsTrimRight = 0;\n' +
-      'bool smarsInverted = false;\n';
+      'AF_DCMotor motorLeft(' + cfg.motorL + ');\n' +
+      'AF_DCMotor motorRight(' + cfg.motorR + ');\n' +
+      'int smarsTrimLeft = ' + cfg.trimL + ';\n' +
+      'int smarsTrimRight = ' + cfg.trimR + ';\n' +
+      'bool smarsInverted = ' + (cfg.inverted ? 'true' : 'false') + ';\n';
   }
 
   if (Blockly.Arduino.definitions_['smars_ultrasonic_pins'] === undefined) {
     Blockly.Arduino.definitions_['smars_ultrasonic_pins'] =
-      'const int SMARS_TRIG = A0;\n' +
-      'const int SMARS_ECHO = A1;\n';
+      'const int SMARS_TRIG = ' + cfg.trig + ';\n' +
+      'const int SMARS_ECHO = ' + cfg.echo + ';\n';
   }
 
   if (Blockly.Arduino.setups_['setup_smars_ultrasonic'] === undefined) {
@@ -45,32 +75,32 @@ function ensureSmarsCore() {
       'void forward(int durationMs) {\n' +
       '  motorLeft.setSpeed(constrain(200 + smarsTrimLeft, 0, 255));\n' +
       '  motorRight.setSpeed(constrain(200 + smarsTrimRight, 0, 255));\n' +
-      '  motorLeft.run(smarsInverted ? BACKWARD : FORWARD);\n' +
-      '  motorRight.run(smarsInverted ? BACKWARD : FORWARD);\n' +
+      '  motorLeft.run(smarsInverted ? FORWARD : BACKWARD);\n' +
+      '  motorRight.run(smarsInverted ? FORWARD : BACKWARD);\n' +
       '  delay(durationMs);\n' +
       '  stopMotors();\n' +
       '}\n\n' +
       'void backward(int durationMs) {\n' +
       '  motorLeft.setSpeed(constrain(200 + smarsTrimLeft, 0, 255));\n' +
       '  motorRight.setSpeed(constrain(200 + smarsTrimRight, 0, 255));\n' +
-      '  motorLeft.run(smarsInverted ? FORWARD : BACKWARD);\n' +
-      '  motorRight.run(smarsInverted ? FORWARD : BACKWARD);\n' +
+      '  motorLeft.run(smarsInverted ? BACKWARD : FORWARD);\n' +
+      '  motorRight.run(smarsInverted ? BACKWARD : FORWARD);\n' +
       '  delay(durationMs);\n' +
       '  stopMotors();\n' +
       '}\n\n' +
       'void left(int durationMs) {\n' +
       '  motorLeft.setSpeed(constrain(200 + smarsTrimLeft, 0, 255));\n' +
       '  motorRight.setSpeed(constrain(200 + smarsTrimRight, 0, 255));\n' +
-      '  motorLeft.run(smarsInverted ? FORWARD : BACKWARD);\n' +
-      '  motorRight.run(smarsInverted ? BACKWARD : FORWARD);\n' +
+      '  motorLeft.run(smarsInverted ? BACKWARD : FORWARD);\n' +
+      '  motorRight.run(smarsInverted ? FORWARD : BACKWARD);\n' +
       '  delay(durationMs);\n' +
       '  stopMotors();\n' +
       '}\n\n' +
       'void right(int durationMs) {\n' +
       '  motorLeft.setSpeed(constrain(200 + smarsTrimLeft, 0, 255));\n' +
       '  motorRight.setSpeed(constrain(200 + smarsTrimRight, 0, 255));\n' +
-      '  motorLeft.run(smarsInverted ? BACKWARD : FORWARD);\n' +
-      '  motorRight.run(smarsInverted ? FORWARD : BACKWARD);\n' +
+      '  motorLeft.run(smarsInverted ? FORWARD : BACKWARD);\n' +
+      '  motorRight.run(smarsInverted ? BACKWARD : FORWARD);\n' +
       '  delay(durationMs);\n' +
       '  stopMotors();\n' +
       '}\n\n' +
@@ -96,7 +126,7 @@ Blockly.Arduino['smars_setup_motors'] = function(block) {
   var b = block || this;
   ensureSmarsCore();
 
-  var motorLeft = b.getFieldValue('MOTOR_L') || '1';
+  var motorLeft = b.getFieldValue('MOTOR_L') || '4';
   var motorRight = b.getFieldValue('MOTOR_R') || '2';
   var trimLeft = parseInt(b.getFieldValue('TRIM_L'), 10);
   if (isNaN(trimLeft)) {
@@ -192,4 +222,22 @@ Blockly.Arduino['smars_stop'] = function(block) {
 Blockly.Arduino['smars_read_distance'] = function(block) {
   ensureSmarsCore();
   return ['smarsGetDistance()', Blockly.Arduino.ORDER_ATOMIC];
+};
+
+// 10. Wait (seconds)
+Blockly.Arduino['smars_wait'] = function(block) {
+  var b = block || this;
+  ensureSmarsCore();
+
+  var seconds = Blockly.Arduino.valueToCode(b, 'SECONDS', Blockly.Arduino.ORDER_MULTIPLICATIVE) || '1';
+  return 'delay((int)(' + seconds + ' * 1000));\n';
+};
+
+// 11. Obstacle closer than X cm (boolean)
+Blockly.Arduino['smars_obstacle_closer'] = function(block) {
+  var b = block || this;
+  ensureSmarsCore();
+
+  var cm = Blockly.Arduino.valueToCode(b, 'CM', Blockly.Arduino.ORDER_RELATIONAL) || '15';
+  return ['(smarsGetDistance() < ' + cm + ')', Blockly.Arduino.ORDER_RELATIONAL];
 };
