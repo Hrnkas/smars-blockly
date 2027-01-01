@@ -1,0 +1,25 @@
+{
+  "name": "Blcokly@rduino",
+  "version": "3.4.0",
+  "description": "Arduino and ESP32 blocks programming",
+  "main": "index.html",
+  "scripts": {
+    "build:toolbox": "node scripts/build-toolbox-bundle.js",
+    "build:examples": "node scripts/build-examples-bundle.js",
+    "build:offline": "npm run build:toolbox && npm run build:examples"
+  },
+  "files": [
+    "."
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/technologiescollege/Blockly-at-rduino.git"
+  },
+  "author": "Sébastien Canet",
+  "license": "GNU GENERAL PUBLIC LICENSE - Version 2",
+  "keywords": [],
+  "devDependencies": {
+  },
+  "dependencies": {
+  }
+}
