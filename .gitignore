@@ -1,6 +1,8 @@
 
 sync.ffs_db
-sync.ffs_db
 *.ffs_db
 /nbproject/
 *.ffs_lock
+node_modules/
+dist/
+build/arduino-bundle/

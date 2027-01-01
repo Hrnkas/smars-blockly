@@ -1,20 +1,83 @@
 {
-  "name": "Blcokly@rduino",
+  "name": "smars-blockly",
+  "productName": "SMARS Blockly",
   "version": "3.4.0",
   "description": "Arduino and ESP32 blocks programming",
-  "main": "index.html",
+  "main": "electron/main.js",
   "scripts": {
     "build:toolbox": "node scripts/build-toolbox-bundle.js",
     "build:examples": "node scripts/build-examples-bundle.js",
     "build:offline": "npm run build:toolbox && npm run build:examples",
+    "prepare:icon": "electron scripts/prepare-icon.js",
+    "prepare:arduino": "node scripts/prepare-arduino-bundle.js",
+    "start:electron": "electron .",
+    "dist:dir": "npm run build:offline && npm run prepare:icon && npm run prepare:arduino && electron-builder --win --dir",
+    "dist:win": "npm run build:offline && npm run prepare:icon && npm run prepare:arduino && electron-builder --win nsis",
     "test": "node --test scripts/tests/*.test.js",
     "test:unit": "node --test scripts/tests/smars_kids.test.js",
     "test:assets": "node --test scripts/tests/bundles_and_assets.test.js",
     "test:e2e": "node --test scripts/tests/e2e_browser.test.js"
   },
-  "files": [
-    "."
-  ],
+  "build": {
+    "appId": "de.smars.blockly",
+    "productName": "SMARS Blockly",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "server.js",
+      "index.html",
+      "favicon.*",
+      "blocks/**/*",
+      "core/**/*",
+      "css/**/*",
+      "examples/**/*",
+      "fonts/**/*",
+      "generators/**/*",
+      "lang/**/*",
+      "media/**/*",
+      "toolbox/**/*",
+      "tools/**/*",
+      "package.json",
+      "!build/**",
+      "!dist/**",
+      "!scripts/**",
+      "!documentation/**",
+      "!.github/**",
+      "!**/*.md",
+      "!*.URL",
+      "!start.bat",
+      "!index_AIO.html",
+      "!index_chrome.html",
+      "!index_electron.html",
+      "!index_fritzing.html",
+      "!index_IDE.html"
+    ],
+    "extraResources": [
+      {
+        "from": "build/arduino-bundle",
+        "to": "arduino"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "SMARS Blockly"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SMARS Blockly",
+      "artifactName": "SMARS-Blockly-Setup-${version}.exe"
+    }
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/technologiescollege/Blockly-at-rduino.git"
@@ -23,7 +86,7 @@
   "license": "GNU GENERAL PUBLIC LICENSE - Version 2",
   "keywords": [],
   "devDependencies": {
-  },
-  "dependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
   }
 }

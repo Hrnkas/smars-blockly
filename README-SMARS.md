@@ -50,7 +50,29 @@ To keep the interface intuitive for young learners:
 
 ---
 
-## 4. Future Roadmap (TODO Later)
+## 4. Windows Desktop-App (Electron)
+SMARS Blockly kann als eigenständige Windows-Anwendung ohne vorinstalliertes Node.js, Arduino IDE oder zusätzliche Bibliotheken verpackt werden.
+
+- **Entwicklungsmodus starten:**
+  ```bash
+  npm run start:electron
+  ```
+- **Portable (entpackte) Windows-App bauen:**
+  ```bash
+  npm run dist:dir
+  ```
+  Ausgabe: `dist/win-unpacked/SMARS Blockly.exe`
+- **Windows-Installer (One-Click-Setup) bauen:**
+  ```bash
+  npm run dist:win
+  ```
+  Ausgabe: `dist/SMARS-Blockly-Setup-<version>.exe`
+
+Die gebaute App enthält bereits `arduino-cli`, den Arduino-Uno-Core (`arduino:avr`), die integrierten Arduino-Bibliotheken (u. a. `Servo`) sowie `AFMotor_R4` (`Adafruit_Motor_Shield_R4_Compatible`). Auf den Ziel-PCs wird lediglich der CH340-USB-Treiber benötigt, falls günstige Uno-Klone mit CH340-Chip verwendet werden.
+
+---
+
+## 5. Future Roadmap (TODO Later)
 - **Active Attachment Servo Blocks (`SERVO_1` & `SERVO_2`):**
   - The Adafruit Motor Shield V1 routes Arduino pins **D9** and **D10** directly to two 3-pin servo headers at the top corner of the board.
   - Add German-language blocks (`Hebearm / Greiferwinkel setzen`) using `<Servo.h>` on pins `9` and `10` to control motorized SMARS attachments.
